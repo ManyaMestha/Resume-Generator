@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Resume Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #545f79;
+            padding: 20px;
+            color: #1E293B;
+        }
+        .wiggle{
+            font-size: 0px;
+        }
+        .wiggle span{
+            font-size: 32px;
+            display: inline-block;
+            margin: 2px;
+        }
+        h1 {
+            text-align: center;
+            color: #1E293B;
+            font-family:Georgia, 'Times New Roman', Times, serif;
+        }
+        @keyframes wiggle{
+            0%{
+                transform: rotate(0deg);
+            }
+            25%{
+                transform: rotate(10deg);
+            }
+            50%{
+                transform: rotate(-10deg);
+            }
+            75%{
+                transform:rotate(10%);
+            }
+            100%{
+                transform: rotate(0deg);
+            }
+        }
+        .wiggle span:hover{
+            display: inline-block;
+            animation: wiggle 1s ease-in-out both;
+            color: rgb(153, 189, 156);
+        }
+        
+
+        .container {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .form-box, .resume-box {
+            background: #dfebf254;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 75%;
+        }
+
+        input, textarea {
+            width: 95%;
+            padding: 10px;
+            margin: 10px ;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            background: #e5e7ea;
+            color: #111827;
+        }
+
+        button {
+            background: #2d5f84;
+            color: rgb(11, 11, 11);
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #213a5a;
+        }
+
+        #resume-preview {
+            min-height: 700px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .divider{
+            color: lightskyblue;
+            text-decoration-thickness: 2px;
+        }
+        h2{
+            font-family: Georgia, 'Times New Roman', Times, serif;
+            margin-top: 7px;
+            text-align: center;
+        }
+        #placeholder{
+            margin: 0px;
+            position: relative;
+            left: 14px;
+            font-size: 15px;
+            font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+
+    </style>
+</head>
+<body>
+
+<h1 class="wiggle"><b>
+    <span>R</span>
+    <span>e</span>
+    <span>s</span>
+    <span>u</span>
+    <span>m</span>
+    <span>e</span>
+    <span>G</span>
+    <span>e</span>
+    <span>n</span>
+    <span>e</span>
+    <span>r</span>
+    <span>a</span>
+    <span>t</span>
+    <span>o</span>
+    <span>r</span>
+</b></h1>
+
+<div class="container">
+
+    <div class="form-box">
+        <h2>Enter Your Details</h2>
+        
+        <p id="placeholder">Upload your image(pdf,jpeg,jpg)</p>
+        <input type="file" id="imageupload" accept="image/*">
+        
+        <header>
+        <input id="name" placeholder="Full Name">
+        <input id="email" placeholder="Email">
+        <input id="phone" placeholder="Phone Number">
+        </header>
+
+        <textarea id="summary" placeholder="Add your objective"></textarea>
+        
+        <textarea id="skills" placeholder="Technical Skills(Press 'Enter' after each entry)"></textarea>
+        
+        <textarea id="project" placeholder="Projects(Press 'Enter' after each entry)"></textarea>
+        <textarea id="education" placeholder="Education Details(Press 'Enter' after each entry)"></textarea>
+        
+        <textarea id="experience" placeholder="Work Experience(Press 'Enter' after each entry)"></textarea>
+
+        <textarea id="achievements" placeholder="Achievements and Certifications(Press 'Enter' after each entry)"></textarea>
+
+        <button onclick="generateResume()"><b>Generate Resume</b></button>
+        <button onclick="downloadPDF()"><b>Download PDF</b></button>
+    </div>
+
+    <div class="resume-box">
+        <h2>Resume Preview</h2>
+        <div id="resume-preview"></div>
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded",()=>{
+    let uploadedimage="";
+    document.getElementById('imageupload').addEventListener("change",function(event){
+        const file=event.target.files[0];
+        if (!file)
+            return;
+            const reader=new FileReader;
+            reader.onload=function(e){
+                uploadedimage=e.target.result;
+            };
+            reader.readAsDataURL(file);
+    });
+    function textToBullets(text) {
+        const lines = text.split("\n").filter(line => line.trim() !== "");
+
+        let ul = "<ul>";
+        lines.forEach(line => {
+         ul += `<li>${line}</li>`;
+    });
+     ul += "</ul>";
+
+    return ul;
+
+}
+    window.generateResume=function() {
+        const name = document.getElementById("name").value;
+        const email = document.getElementById("email").value;
+        const phone = document.getElementById("phone").value;
+        const summary=document.getElementById('summary').value;
+        const skills = document.getElementById("skills").value;
+        const education = document.getElementById("education").value;
+        const experience = document.getElementById("experience").value;
+
+    document.getElementById("resume-preview").innerHTML = `
+     ${uploadedimage ? `<img src="${uploadedimage}" width="120" style="float:right;border-radius:50%"><br>` : ""}
+        <h2>${name}</h2>
+        <p><strong><b>&#9993;</b></strong> ${email}</p>
+        <p><strong><b>&#9742;</b></strong> ${phone}</p>
+
+
+        <hr class=d'ivider">
+        <h3><b>Objective:</b></h3>
+        ${summary}
+        <hr class="divider">
+        <h3><b>Skills:</b></h3>
+        ${textToBullets(skills)}
+        
+        <hr class="divider">
+        <h3><b>Education:</b></h3>
+        ${textToBullets(education)}
+
+        <hr class="divider">
+        <h3><b>Experience:</b></h3>
+        ${textToBullets(experience)}
+    `;
+
+
+    
+}
+
+window.downloadPDF=function() {
+    const resume = document.getElementById("resume-preview");
+    html2pdf().from(resume).save("Resume.pdf");
+}
+});
+
+</script>
+
+</body>
+</html>
